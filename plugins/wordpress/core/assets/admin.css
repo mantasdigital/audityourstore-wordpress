@@ -1,0 +1,150 @@
+/* AuditYourStore admin screens. Loaded on our screens only. Uses the admin colour scheme's own theme colour. */
+.audity-wrap { max-width: 1100px; }
+.audity-wrap .audity-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.audity-back { margin: 8px 0 0; }
+.audity-back a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; }
+.audity-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 8px; padding: 16px 20px; margin: 16px 0; box-sizing: border-box; }
+.audity-card h2 { font-size: 1.25em; margin: 0.2em 0 0.6em; line-height: 1.35; }
+.audity-eyebrow { text-transform: uppercase; letter-spacing: .04em; font-size: 12px; font-weight: 600; color: #50575e; margin: 0 0 4px; }
+.audity-next { border-left: 4px solid var(--wp-admin-theme-color, #2271b1); }
+.audity-next .button-hero { min-height: 44px; }
+.audity-steps { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.audity-dots { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.audity-dots li { margin: 0; }
+.audity-dots li span[aria-hidden] { display: block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #8c8f94; box-sizing: border-box; }
+.audity-dots li.is-done span[aria-hidden] { background: var(--wp-admin-theme-color, #2271b1); border-color: var(--wp-admin-theme-color, #2271b1); }
+.audity-status { display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; }
+.audity-status-line { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.audity-status.is-good .dashicons { color: #00a32a; }
+.audity-status.is-bad { border-left: 4px solid #d63638; }
+.audity-status.is-bad .dashicons { color: #d63638; }
+.audity-status-details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.audity-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin: 8px 0 0; }
+.audity-facts dt { font-weight: 600; }
+.audity-facts dd { margin: 0; }
+.audity-check { display: flex; gap: 8px; align-items: flex-start; }
+.audity-check input { margin-top: 3px; }
+.audity-connect .regular-text { max-width: 100%; }
+.audity-row { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.audity-inline-form { display: inline-block; margin: 0; }
+.audity-wrap .button, .audity-wrap .button-link, .audity-chip-link { min-height: 44px; display: inline-flex; align-items: center; }
+.audity-wrap .button-small { min-height: 32px; }
+.audity-danger { color: #b32d2e !important; border-color: #b32d2e !important; }
+.audity-danger-link { color: #b32d2e; }
+.audity-warn { color: #8a2424; font-weight: 600; }
+.audity-waiting { display: flex; align-items: center; gap: 6px; }
+.audity-waiting .spinner { float: none; margin: 0; }
+.audity-stages { margin: 8px 0 8px 20px; }
+.audity-stages li { margin: 4px 0; }
+.audity-stages li.is-done { color: #50575e; text-decoration: line-through; }
+.audity-stages li.is-now { font-weight: 600; }
+.audity-stages li.is-now::after { content: " \2026"; }
+.audity-bar { height: 10px; background: #f0f0f1; border-radius: 5px; overflow: hidden; }
+.audity-bar span { display: block; height: 100%; background: var(--wp-admin-theme-color, #2271b1); }
+.audity-score { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; }
+.audity-score-num { font-size: 40px; font-weight: 700; line-height: 1; }
+.audity-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f0f0f1; color: #1d2327; border: 1px solid #c3c4c7; }
+.audity-pill.is-new_wins, .audity-pill.is-done { background: #edfaef; border-color: #00a32a; color: #00450c; }
+.audity-pill.is-new_ahead, .audity-pill.is-today_ahead, .audity-pill.is-answer { background: #fcf9e8; border-color: #bd8600; color: #4d3700; }
+.audity-pill.is-today_wins, .audity-pill.is-dismissed { background: #f6f7f7; color: #50575e; }
+.audity-pill.is-todo { background: #f0f6fc; border-color: #72aee6; color: #0a4b78; }
+.audity-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #f0f0f1; font-size: 12px; }
+.audity-chip.is-first { background: #fcf0f1; color: #8a2424; font-weight: 600; }
+.audity-mini-list, .audity-activity, .audity-tests, .audity-changes, .audity-designs, .audity-questions { list-style: none; margin: 0; padding: 0; }
+.audity-mini-list li, .audity-activity li { margin: 6px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.audity-test-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.audity-test-head h2 { margin: 0; }
+.audity-verdict { font-size: 14px; }
+.audity-seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.audity-seg .is-current, .audity-seg [aria-pressed="true"] { background: var(--wp-admin-theme-color, #2271b1); border-color: var(--wp-admin-theme-color, #2271b1); color: #fff; }
+.audity-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+.audity-chip-link { gap: 4px; padding: 0 12px; border: 1px solid #c3c4c7; border-radius: 999px; text-decoration: none; background: #fff; }
+.audity-chip-link.is-current { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: inset 0 0 0 1px var(--wp-admin-theme-color, #2271b1); font-weight: 600; }
+.audity-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.audity-filters input[type="search"] { min-height: 44px; min-width: 240px; max-width: 100%; }
+.audity-group { background: #fff; border: 1px solid #c3c4c7; border-radius: 8px; margin: 12px 0; }
+.audity-group-head { display: flex; gap: 8px; align-items: center; padding: 4px 16px; border-bottom: 1px solid #f0f0f1; }
+.audity-group-toggle { font-weight: 600; font-size: 14px; text-decoration: none; }
+.audity-group-toggle::before { content: "\25BE"; margin-right: 6px; }
+.audity-group-toggle[aria-expanded="false"]::before { content: "\25B8"; }
+.audity-rows { list-style: none; margin: 0; padding: 0; }
+.audity-prow { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; padding: 6px 16px; border-bottom: 1px solid #f0f0f1; margin: 0; }
+.audity-prow:last-child { border-bottom: 0; }
+.audity-prow-title { flex: 1 1 280px; min-height: 44px; display: flex; align-items: center; font-weight: 500; }
+.audity-dots { position: relative; margin-left: auto; }
+.audity-dots-btn { width: 44px; justify-content: center; }
+.audity-menu { position: absolute; right: 0; top: 100%; z-index: 20; width: 208px; background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.12); list-style: none; margin: 4px 0; padding: 4px 0; }
+.audity-menu.is-up { top: auto; bottom: 100%; }
+.audity-menu li { margin: 0; }
+.audity-menu [role="menuitem"] { display: flex; width: 100%; min-height: 44px; align-items: center; padding: 0 14px; border: 0; background: none; text-align: left; color: #1d2327; text-decoration: none; cursor: pointer; font-size: 13px; box-sizing: border-box; }
+.audity-menu [role="menuitem"]:hover, .audity-menu [role="menuitem"]:focus { background: #f0f6fc; outline: 2px solid var(--wp-admin-theme-color, #2271b1); outline-offset: -2px; }
+.audity-menu-sep { border-top: 1px solid #dcdcde; margin: 4px 0; }
+.audity-just { background: #fcf9e8; border: 1px solid #dba617; border-radius: 6px; padding: 6px 12px; margin: 8px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.audity-just[hidden], .audity-snack[hidden] { display: none; }
+.audity-snack { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 100000; background: #1d2327; color: #fff; border-radius: 6px; padding: 10px 14px; display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; max-width: calc(100% - 32px); box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.audity-snack .button-link, .audity-snack .audity-reason { color: #fff; text-decoration: underline; min-height: 32px; }
+.audity-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.audity-tiles a { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid #dcdcde; border-radius: 6px; text-decoration: none; min-height: 44px; }
+.audity-first li { margin-bottom: 10px; }
+.audity-answer { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+.audity-questions li { border-top: 1px solid #f0f0f1; padding-top: 8px; }
+.audity-dismissed summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.audity-shot { display: block; padding: 0; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; cursor: zoom-in; max-width: 100%; }
+.audity-shot img { display: block; max-width: 100%; max-height: 420px; object-fit: cover; object-position: top; border-radius: 6px; }
+.audity-crumb { color: #50575e; margin: 8px 0 0; }
+.audity-prevnext { justify-content: space-between; }
+.audity-prevnext a { min-height: 44px; display: inline-flex; align-items: center; }
+.audity-preview-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.audity-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.audity-shots figure { margin: 0; }
+.audity-shots figcaption { font-weight: 600; margin-bottom: 6px; }
+.audity-shots img { width: 100%; height: auto; border: 1px solid #dcdcde; border-radius: 4px; }
+.audity-bullets { list-style: disc; margin-left: 20px; }
+.audity-settings .audity-set { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); gap: 16px; margin: 20px 0; }
+.audity-set-about h2 { margin-top: 16px; }
+.audity-usage th { width: 40%; }
+.audity-editor fieldset { margin: 16px 0; min-width: 0; border: 0; padding: 0; }
+.audity-wrap input[type="text"], .audity-wrap input[type="email"], .audity-wrap input:not([type]), .audity-wrap input[type="search"], .audity-wrap textarea { max-width: 100%; box-sizing: border-box; }
+.audity-editor legend { margin-bottom: 6px; }
+.audity-radio { display: flex; gap: 6px; align-items: center; min-height: 36px; }
+.audity-empty { text-align: left; }
+.audity-modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100001; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.audity-modal { background: #fff; border-radius: 8px; padding: 16px; max-width: min(1100px, 100%); max-height: 90vh; overflow: auto; position: relative; }
+.audity-modal img { max-width: 100%; height: auto; display: block; }
+.audity-modal-close { position: sticky; top: 0; float: right; width: 44px; justify-content: center; font-size: 20px; }
+.audity-wrap :focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); outline-offset: 2px; }
+@media (max-width: 782px) {
+	.audity-preview-layout, .audity-settings .audity-set, .audity-shots { grid-template-columns: 1fr; }
+	.audity-next .button-hero { width: 100%; justify-content: center; }
+	.audity-filters input[type="search"] { min-width: 0; flex: 1 1 100%; }
+	.audity-card { padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .audity-wrap * { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .audity-dots li.is-done span[aria-hidden], .audity-bar span { background: Highlight; } .audity-pill, .audity-chip { border: 1px solid CanvasText; } }
+/* Done for you (2 Dec q): tick boxes with 44 px targets, the price bar kept in view while ticking. */
+.audity-pick { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -6px 4px -6px -8px; cursor: pointer; }
+.audity-pick input[type="checkbox"] { margin: 0; width: 20px; height: 20px; }
+.audity-pick.is-off { min-width: 0; justify-content: flex-start; margin: 0 6px 0 0; cursor: default; color: #50575e; flex-wrap: wrap; gap: 4px; }
+.audity-aibar { position: sticky; bottom: 0; z-index: 10; border-top: 3px solid var(--wp-admin-theme-color, #2271b1); }
+.audity-aibar-line { font-size: 15px; font-weight: 600; margin: 4px 0; }
+.audity-aibar-go { min-height: 44px; display: inline-flex !important; align-items: center; margin-right: 8px !important; }
+.audity-aibar-go.disabled { opacity: .55; cursor: not-allowed; }
+.audity-dfy-list li { justify-content: space-between; border-top: 1px solid #f0f0f1; padding: 8px 0; }
+.audity-dfy-list .button { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 782px) { .audity-aibar-go { width: 100%; justify-content: center; margin: 0 0 8px !important; } }
+
+/* Help (6 Dec 2026 c): the answer, the ticket form behind "Still need help?", your tickets, one ticket's messages */
+.audity-answer-text p { font-size: 14px; line-height: 1.6; max-width: 72ch; }
+.audity-inline-form { display: inline-block; margin: 0 12px 8px 0; vertical-align: top; }
+.audity-ticket-form { margin-top: 8px; }
+.audity-ticket-form summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: #2271b1; text-decoration: underline; }
+.audity-ticket-form summary:focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; }
+.audity-tickets { margin: 0; }
+.audity-tickets li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid #f0f0f1; }
+.audity-tickets li:first-child { border-top: 0; }
+.audity-tickets a { min-height: 24px; display: inline-flex; align-items: center; }
+.audity-thread { list-style: none; margin: 0; padding: 0; }
+.audity-thread-item { border: 1px solid #dcdcde; border-radius: 8px; padding: 10px 14px; margin: 0 0 10px; background: #fff; }
+.audity-thread-item.is-ai, .audity-thread-item.is-staff { background: #f0f6fc; border-color: #c5d9ed; }
+.audity-thread-who { margin: 0 0 4px; }
+.audity-thread-item p { max-width: 72ch; }

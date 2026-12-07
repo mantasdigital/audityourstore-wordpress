@@ -1,0 +1,13 @@
+{
+  "name": "audityourstore-wordpress",
+  "private": true,
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build:funnel": "node scripts/build-funnel.mjs",
+    "build": "node scripts/build-wp-plugins.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.19.12"
+  }
+}
