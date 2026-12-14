@@ -118,6 +118,25 @@ AUDITY_Core_Admin::view( 'header', array( 'audity_title' => __( 'Settings', 'aud
 	<form method="post" action="<?php echo esc_url( $audity_post ); ?>" data-audity-leave-guard>
 		<input type="hidden" name="action" value="audity_settings_save">
 		<?php wp_nonce_field( 'audity_settings_save' ); ?>
+		<?php if ( AUDITY_Core_Settings::connected() ) : ?>
+			<section class="audity-set" id="audity-winner">
+				<div class="audity-set-about">
+					<h2><?php esc_html_e( 'When a test has a winner', 'audityourstore' ); ?></h2>
+					<p class="description"><?php esc_html_e( 'A test has a clear winner after at least 14 days. We never show a new version to everyone without you.', 'audityourstore' ); ?></p>
+				</div>
+				<div class="audity-card">
+					<p>
+						<label for="audity-win-rule"><strong><?php esc_html_e( 'What should happen', 'audityourstore' ); ?></strong></label><br>
+						<select id="audity-win-rule" name="audity_win_rule">
+							<?php foreach ( AUDITY_Core_Tests::win_options() as $audity_v => $audity_label ) : ?>
+								<option value="<?php echo esc_attr( $audity_v ); ?>" <?php selected( isset( $audity_me['winRule'] ) ? $audity_me['winRule'] : 'ask', $audity_v ); ?>><?php echo esc_html( $audity_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<p class="description"><?php esc_html_e( 'Ask me: a pop-up on your next visit here. End the test: everyone sees your page as it is today, and we email you the result. With a set time, a test that already ran longer ends within the hour.', 'audityourstore' ); ?></p>
+				</div>
+			</section>
+		<?php endif; ?>
 		<section class="audity-set" id="audity-safety">
 			<div class="audity-set-about">
 				<h2><?php esc_html_e( 'Safety', 'audityourstore' ); ?></h2>
@@ -191,6 +210,7 @@ AUDITY_Core_Admin::view( 'header', array( 'audity_title' => __( 'Settings', 'aud
 				<li><?php esc_html_e( 'Once an hour while connected: that the plugin is active, its version and the time zone.', 'audityourstore' ); ?></li>
 				<li><?php esc_html_e( 'Only if you tick "Send usage data" above (off by default, after Connect only): the names of the plugin screens you open, the buttons you press and test steps, at most once a minute.', 'audityourstore' ); ?></li>
 				<li><?php esc_html_e( 'While a test runs: your visitors load our test script; it keeps which version each visitor saw in their browser and counts visits and goals. No names, emails or form contents.', 'audityourstore' ); ?></li>
+				<li><?php esc_html_e( 'While you show a winner to everyone: the same script shows that version. It counts nothing.', 'audityourstore' ); ?></li>
 				<li><?php esc_html_e( 'While a test runs, for each paid WooCommerce order: its total, currency and a scrambled code of its number (never the number or the buyer).', 'audityourstore' ); ?></li>
 				<?php if ( AUDITY_Core_Admin::bundle() ) : ?>
 					<li><?php esc_html_e( 'When you ask for the audit: we visit your public pages like a normal visitor.', 'audityourstore' ); ?></li>

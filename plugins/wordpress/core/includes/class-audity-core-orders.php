@@ -60,12 +60,22 @@ class AUDITY_Core_Orders {
 	}
 
 	/**
+	 * The script is on the site only for a winner you keep: no test runs, so no order is sent.
+	 *
+	 * @return bool
+	 */
+	private static function only_kept() {
+		$me = AUDITY_Core_Settings::get( 'me' );
+		return is_array( $me ) && ! empty( $me['kept'] ) && empty( $me['running'] );
+	}
+
+	/**
 	 * A paid order: send it in the background (never slows the checkout).
 	 *
 	 * @param int $order_id Order id.
 	 */
 	public static function queue( $order_id ) {
-		if ( ! AUDITY_Core_Settings::connected() || ! AUDITY_Core_Settings::get( 'live' ) ) {
+		if ( ! AUDITY_Core_Settings::connected() || ! AUDITY_Core_Settings::get( 'live' ) || self::only_kept() ) {
 			return;
 		}
 		$order_id = absint( $order_id );
@@ -108,7 +118,7 @@ class AUDITY_Core_Orders {
 	 * @param int $order_id Order id.
 	 */
 	public static function thank_you( $order_id ) {
-		if ( ! function_exists( 'wc_get_order' ) || ! AUDITY_Core_Front::should_print() ) {
+		if ( ! function_exists( 'wc_get_order' ) || ! AUDITY_Core_Front::should_print() || self::only_kept() ) {
 			return;
 		}
 		$order = wc_get_order( absint( $order_id ) );

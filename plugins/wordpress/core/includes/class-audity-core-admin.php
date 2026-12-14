@@ -294,7 +294,11 @@ class AUDITY_Core_Admin {
 				AUDITY_Core_Usage::forget();
 			}
 		}
-		AUDITY_Core_Connect::flash( 'success', AUDITY_Core_Copy::words( 'saved' ) );
+		$audity_error = '';
+		if ( isset( $_POST['audity_win_rule'] ) && AUDITY_Core_Settings::connected() ) {
+			$audity_error = AUDITY_Core_Tests::save_rule( AUDITY_Core_Tests::clean_rule( sanitize_text_field( wp_unslash( $_POST['audity_win_rule'] ) ) ) );
+		}
+		AUDITY_Core_Connect::flash( '' === $audity_error ? 'success' : 'error', '' === $audity_error ? AUDITY_Core_Copy::words( 'saved' ) : $audity_error );
 		AUDITY_Core_Connect::back( 'audity-settings' );
 	}
 
@@ -431,7 +435,7 @@ class AUDITY_Core_Admin {
 		$made      = false;
 		foreach ( (array) $st['tests'] as $t ) {
 			$made = true;
-			if ( isset( $t['status'] ) && in_array( $t['status'], array( 'running', 'paused', 'done' ), true ) ) {
+			if ( isset( $t['status'] ) && in_array( $t['status'], array( 'running', 'paused', 'done', 'kept' ), true ) ) {
 				$tested = true;
 			}
 		}

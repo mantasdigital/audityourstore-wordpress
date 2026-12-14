@@ -181,13 +181,16 @@ class AUDITY_Core_Api {
 			'visitorsCap'  => isset( $d['visitorsPerMonth'] ) ? $d['visitorsPerMonth'] : null,
 			'visitors'     => isset( $d['visitorsThisMonth'] ) ? (int) $d['visitorsThisMonth'] : 0,
 			'running'      => isset( $d['runningTests'] ) ? (int) $d['runningTests'] : 0,
+			'kept'         => isset( $d['keptVersions'] ) ? (int) $d['keptVersions'] : 0,
+			'winRule'      => isset( $d['winRule'] ) ? AUDITY_Core_Tests::clean_rule( $d['winRule'] ) : 'ask',
 		);
 		AUDITY_Core_Settings::update(
 			array(
 				'me'          => $me,
 				'me_at'       => time(),
 				'snippet_src' => $src,
-				'live'        => $me['running'] > 0 && '' !== $src,
+				// A winner you keep for everyone is shown by the same script, also when no test runs.
+				'live'        => ( $me['running'] > 0 || $me['kept'] > 0 ) && '' !== $src,
 			)
 		);
 		return $me;

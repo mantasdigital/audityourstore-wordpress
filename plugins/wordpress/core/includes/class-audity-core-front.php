@@ -1,7 +1,7 @@
 <?php
 /**
  * The site's front end. The test script (our documented service script, /api/hab/s.js) is printed ONCE, and only
- * while a test is running. A preview link (?ays_preview=...) prints the preview script instead and is never cached.
+ * while a test is running or a winner is kept for everyone. A preview link (?ays_preview=...) prints the preview script instead and is never cached.
  * The element picker runs only for a signed-in admin who opened it from our Tests screen.
  *
  * @package AuditYourStore

@@ -24,6 +24,99 @@ class AUDITY_Core_Tests {
 		add_action( 'admin_post_audity_test_save', array( __CLASS__, 'handle_save' ) );
 		add_action( 'admin_post_audity_test_action', array( __CLASS__, 'handle_action' ) );
 		add_action( 'admin_post_audity_test_preview', array( __CLASS__, 'handle_preview' ) );
+		add_action( 'admin_post_audity_test_win', array( __CLASS__, 'handle_win' ) );
+	}
+
+	/**
+	 * The choices of "When a test has a winner" (the service keeps the setting; the same list as the dashboard).
+	 *
+	 * @return array value => words
+	 */
+	public static function win_options() {
+		$out = array(
+			'ask'  => __( 'Ask me what to do (default)', 'audityourstore' ),
+			'stop' => __( 'End the test for me', 'audityourstore' ),
+		);
+		foreach ( array( 2, 3, 4, 6, 8 ) as $weeks ) {
+			/* translators: %d: number of weeks. */
+			$out[ 'after:' . ( $weeks * 7 ) ] = sprintf( __( 'End every test after %d weeks', 'audityourstore' ), $weeks );
+		}
+		$out['off'] = __( 'Do nothing, do not ask', 'audityourstore' );
+		return $out;
+	}
+
+	/**
+	 * A value of that list, or 'ask'.
+	 *
+	 * @param mixed $raw Raw.
+	 * @return string
+	 */
+	public static function clean_rule( $raw ) {
+		$v = is_string( $raw ) ? sanitize_text_field( $raw ) : '';
+		return array_key_exists( $v, self::win_options() ) ? $v : 'ask';
+	}
+
+	/**
+	 * Saves the setting when it changed.
+	 *
+	 * @param string $rule A value of win_options().
+	 * @return string The error in words, or ''.
+	 */
+	public static function save_rule( $rule ) {
+		$me = AUDITY_Core_Api::me();
+		if ( isset( $me['winRule'] ) && $me['winRule'] === $rule ) {
+			return '';
+		}
+		$res = AUDITY_Core_Api::request( 'POST', '/win-rule', array( 'rule' => $rule ) );
+		delete_transient( 'audity_cache_tests' );
+		AUDITY_Core_Api::me( true );
+		return $res['ok'] ? '' : $res['error'];
+	}
+
+	/**
+	 * The answer to "this test has a winner" (the pop-up), "Keep" on an ended test, and Undo.
+	 */
+	public static function handle_win() {
+		AUDITY_Core_Connect::check_post( 'audity_test_win' );
+		check_admin_referer( 'audity_test_win' ); // Same nonce, checked again with WordPress's own function so it is visible in this function.
+		$id    = isset( $_POST['test_id'] ) ? self::clean_id( sanitize_text_field( wp_unslash( $_POST['test_id'] ) ) ) : '';
+		$do    = isset( $_POST['win_do'] ) ? sanitize_key( wp_unslash( $_POST['win_do'] ) ) : '';
+		$words = array(
+			'keep'   => __( 'Done. Everyone sees the new version now. You can undo it any time.', 'audityourstore' ),
+			'stop'   => __( 'Test ended. Everyone sees your page as it is today. The numbers are kept.', 'audityourstore' ),
+			'later'  => __( 'The test keeps running. We ask you again later.', 'audityourstore' ),
+			'never'  => __( 'The test keeps running. We do not ask about this test again.', 'audityourstore' ),
+			'reset'  => __( 'Saved.', 'audityourstore' ),
+			'unkeep' => __( 'Undone. Everyone sees your page as it is today.', 'audityourstore' ),
+			'rule'   => __( 'Saved.', 'audityourstore' ),
+		);
+		if ( ! isset( $words[ $do ] ) || ( '' === $id && 'rule' !== $do ) ) {
+			AUDITY_Core_Connect::back( 'audity-tests' );
+		}
+		if ( 'rule' === $do ) {
+			$error = self::save_rule( self::clean_rule( isset( $_POST['win_rule'] ) ? sanitize_text_field( wp_unslash( $_POST['win_rule'] ) ) : '' ) );
+		} else {
+			$body = 'unkeep' === $do ? array( 'action' => 'unkeep' ) : array(
+				'action' => 'win',
+				'do'     => $do,
+				'arm'    => isset( $_POST['arm'] ) && 'C' === sanitize_text_field( wp_unslash( $_POST['arm'] ) ) ? 'C' : 'B',
+				'weeks'  => isset( $_POST['weeks'] ) ? absint( $_POST['weeks'] ) : 1,
+			);
+			$res  = AUDITY_Core_Api::request( 'POST', '/tests/' . rawurlencode( $id ), $body );
+			delete_transient( 'audity_cache_tests' );
+			AUDITY_Core_Api::me( true ); // Prints or removes the script on the site at once.
+			$error = $res['ok'] ? '' : $res['error'];
+		}
+		if ( '' !== $error ) {
+			AUDITY_Core_Connect::flash( 'error', $error );
+		} else {
+			AUDITY_Core_Usage::record( 'click', array( 'target' => 'win_' . $do ) );
+			AUDITY_Core_Connect::flash( 'success', $words[ $do ] );
+			if ( in_array( $do, array( 'keep', 'stop', 'unkeep' ), true ) ) {
+				AUDITY_Core_Settings::activity( $words[ $do ], 'audity-tests' );
+			}
+		}
+		AUDITY_Core_Connect::back( 'audity-tests' );
 	}
 
 	/**

@@ -31,7 +31,7 @@ AuditYourStore checks your site the way a buyer sees it and tells you, in plain 
 
 Everything in this plugin is free to use; nothing in it is locked. The free service includes the free audit (one per site every 30 days), 3 running A/B tests and up to 2,000 tested visitors a month. Above the visitor limit, your tests pause and everyone sees your normal page until the 1st; nothing breaks. More tests and visitors, full audits of every page type, fixes and designs are paid services on our website. The limits are kept by our service, and the plugin tells you about them in plain words.
 
-**Nothing is added to your pages while no test runs.** While a test runs, one small script loads once per page.
+**Nothing is added to your pages while no test runs and you keep no winner.** While a test runs, or while you show a winner to everyone, one small script loads once per page.
 
 **Source code.** All of the plugin's code is in this zip as it was written. The one built file, includes/core/assets/funnel.js (the funnel drawing on Home), is readable, not minified; its TypeScript source and build script are public at https://github.com/mantasdigital/audityourstore-wordpress (apps/web/lib, `npm run build:funnel`), together with the rest of the plugin code.
 
@@ -47,6 +47,7 @@ This plugin connects to the AuditYourStore service (https://ai.audityourstore.co
 * **When you ask for the free audit:** the service first opens the address /wp-json/audityourstore/v1/proof on your site to check a one-time code (this proves the plugin runs on the site it audits; the address answers only during that check). Then the service visits your public pages like a normal visitor and takes a picture of the home page.
 * **When you make or change a test, or open a preview:** the test (its name, pages, the part of the page and the change, the goal) is sent.
 * **While a test runs, on your site's pages:** visitors' browsers load the test script from https://ai.audityourstore.com/api/hab/s.js. It decides which version a visitor sees, keeps that choice in the visitor's browser (localStorage) so they always see the same version, and sends counts (a view, a goal) to the service. It sends no names, emails or form contents. Preview links load https://ai.audityourstore.com/api/hab/p.js instead, which counts nothing.
+* **While you show a winner to everyone (you pressed Keep):** the same script shows that version. It counts nothing and sends no order.
 * **While a test runs, for each paid WooCommerce order:** the order total, its currency and a scrambled code made from the order number (never the number itself, never any customer detail), so the order is counted once.
 * **The picture of your page** (from the free audit) is fetched from the service by your site and kept for one hour.
 * **When you ask a question on the Help screen:** your question is sent, and the service answers from our help articles (with AI). Only if you then press "Send to a person" are the ticket's title, its details, your site address and, if you add one, a screenshot (PNG, JPEG or WebP, up to 3 MB) sent, and a person answers by email. The plugin reads your tickets and their answers when you open Help, and once an hour the number of new answers for the Help menu. None of this depends on usage data being on.
@@ -68,7 +69,7 @@ Help pages with pictures: https://ai.audityourstore.com/docs/wordpress-plugin-in
 
 = Does it slow my site down? =
 
-No script is added to your pages while no test runs. While a test runs, one small script is loaded once per page.
+No script is added to your pages while no test runs and you keep no winner. While a test runs, or while you show a winner to everyone, one small script is loaded once per page.
 
 = My cache plugin shows the old page =
 

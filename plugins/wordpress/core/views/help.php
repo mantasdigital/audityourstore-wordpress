@@ -170,7 +170,7 @@ $audity_list  = $audity_connected ? AUDITY_Core_Support::tickets() : null;
 </section>
 <section class="audity-card">
 	<h2><?php esc_html_e( 'Common questions', 'audityourstore' ); ?></h2>
-	<details><summary><?php esc_html_e( 'Does it slow my site down?', 'audityourstore' ); ?></summary><p><?php esc_html_e( 'Nothing is added to your pages while no test runs. While a test runs, one small script is loaded once per page.', 'audityourstore' ); ?></p></details>
+	<details><summary><?php esc_html_e( 'Does it slow my site down?', 'audityourstore' ); ?></summary><p><?php esc_html_e( 'Nothing is added to your pages while no test runs and you keep no winner. While a test runs, or while you show a winner to everyone, one small script is loaded once per page.', 'audityourstore' ); ?></p></details>
 	<details><summary><?php esc_html_e( 'My cache plugin shows the old page', 'audityourstore' ); ?></summary><p><?php esc_html_e( 'Open Settings > Safety, tick your cache plugin, save, and press "Clear the page cache for me".', 'audityourstore' ); ?></p></details>
 	<details><summary><?php esc_html_e( 'How do I undo a test?', 'audityourstore' ); ?></summary><p><?php esc_html_e( 'Pause or end it on the Tests screen. All visitors see your page as it is today, at once.', 'audityourstore' ); ?></p></details>
 	<details><summary><?php esc_html_e( 'What happens when I delete the plugin?', 'audityourstore' ); ?></summary><p><?php esc_html_e( 'Deactivating stops everything on your site. Deleting also removes the plugin\'s settings from your site and disconnects it from your account (if the other AuditYourStore plugin is still installed, the connection is kept for it).', 'audityourstore' ); ?></p></details>

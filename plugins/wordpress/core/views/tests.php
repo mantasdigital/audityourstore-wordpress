@@ -157,6 +157,7 @@ if ( isset( $audity_me['testsAllowed'] ) && null !== $audity_me['testsAllowed'] 
 	echo '<p class="description">' . esc_html__( 'Free: 3 running tests, up to 2,000 tested visitors a month. Above it, your tests pause and everyone sees your normal page until the 1st. Nothing breaks.', 'audityourstore' ) . '</p>';
 }
 echo wp_kses_post( AUDITY_Core_Api::limit_notice( $audity_me ) );
+AUDITY_Core_Admin::view( 'test-winner', array( 'audity_tests' => $audity_sum['tests'] ) );
 ?>
 <?php if ( empty( $audity_sum['tests'] ) ) : ?>
 	<div class="audity-card audity-empty">
@@ -215,7 +216,22 @@ echo wp_kses_post( AUDITY_Core_Api::limit_notice( $audity_me ) );
 					</p>
 				<?php endif; ?>
 				<div class="audity-row">
-					<?php if ( 'done' !== $audity_status ) : ?>
+					<?php
+					// Keep the winner of a test that ended, or undo a kept one. A running test is asked about in its own card.
+					$audity_keep = isset( $audity_t['keepArm'] ) && in_array( $audity_t['keepArm'], array( 'B', 'C' ), true ) && 'done' === $audity_status ? $audity_t['keepArm'] : '';
+					$audity_win  = 'kept' === $audity_status ? array( 'unkeep', __( 'Undo: show my page as it is today', 'audityourstore' ), 'button' ) : ( $audity_keep ? array( 'keep', __( 'Keep: show the new version to everyone', 'audityourstore' ), 'button button-primary' ) : ( ! empty( $audity_t['quiet'] ) ? array( 'reset', __( 'Ask me about this test again', 'audityourstore' ), 'button-link' ) : array() ) );
+					if ( $audity_win ) :
+						?>
+						<form method="post" action="<?php echo esc_url( $audity_post ); ?>" class="audity-inline-form">
+							<input type="hidden" name="action" value="audity_test_win">
+							<input type="hidden" name="win_do" value="<?php echo esc_attr( $audity_win[0] ); ?>">
+							<input type="hidden" name="test_id" value="<?php echo esc_attr( $audity_tid ); ?>">
+							<input type="hidden" name="arm" value="<?php echo esc_attr( $audity_keep ); ?>">
+							<?php wp_nonce_field( 'audity_test_win', '_wpnonce', false ); ?>
+							<button type="submit" class="<?php echo esc_attr( $audity_win[2] ); ?>" data-audity-once><?php echo esc_html( $audity_win[1] ); ?></button>
+						</form>
+					<?php endif; ?>
+					<?php if ( 'done' !== $audity_status && 'kept' !== $audity_status ) : ?>
 						<?php foreach ( array( 'A' => __( 'See your page today', 'audityourstore' ), 'B' => __( 'See the new version', 'audityourstore' ) ) as $audity_arm => $audity_label ) : ?>
 							<form method="post" action="<?php echo esc_url( $audity_post ); ?>" target="_blank" class="audity-inline-form">
 								<input type="hidden" name="action" value="audity_test_preview">
@@ -234,7 +250,7 @@ echo wp_kses_post( AUDITY_Core_Api::limit_notice( $audity_me ) );
 					if ( 'running' === $audity_status ) {
 						$audity_do['pause'] = array( __( 'Pause', 'audityourstore' ), 'button' );
 					}
-					if ( 'done' !== $audity_status && 'draft' !== $audity_status ) {
+					if ( ! in_array( $audity_status, array( 'done', 'draft', 'kept' ), true ) ) {
 						$audity_do['finish'] = array( __( 'End test', 'audityourstore' ), 'button-link audity-danger-link' );
 					}
 					foreach ( $audity_do as $audity_action => $audity_b ) :

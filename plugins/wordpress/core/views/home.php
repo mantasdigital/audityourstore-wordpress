@@ -35,6 +35,7 @@ $audity_button = function ( $action, $label, $class = 'button button-primary but
 	echo '<button type="submit" class="' . esc_attr( $class ) . '" data-audity-once>' . esc_html( $label ) . '</button></form>';
 };
 ?>
+<?php AUDITY_Core_Admin::view( 'test-winner', array( 'audity_tests' => $st['tests'] ) ); ?>
 <?php if ( 'connected' === $st['status'] || 'reconnect' === $st['status'] ) : ?>
 	<?php $audity_problem = AUDITY_Core_Admin::first_problem( $st ); ?>
 	<section class="audity-card audity-status <?php echo esc_attr( $audity_problem ? 'is-bad' : 'is-good' ); ?>" aria-label="<?php esc_attr_e( 'Is it working?', 'audityourstore' ); ?>">
@@ -53,7 +54,7 @@ $audity_button = function ( $action, $label, $class = 'button button-primary but
 				}
 			}
 			$audity_facts = array(
-				array( __( 'Test script on your site', 'audityourstore' ), $st['live'] ? __( 'On (a test is running)', 'audityourstore' ) : __( 'Off (no test is running, so nothing is added to your pages)', 'audityourstore' ), true ),
+				array( __( 'Test script on your site', 'audityourstore' ), $st['live'] ? ( empty( $st['me']['running'] ) ? __( 'On (it shows the version you keep)', 'audityourstore' ) : __( 'On (a test is running)', 'audityourstore' ) ) : __( 'Off (no test is running, so nothing is added to your pages)', 'audityourstore' ), true ),
 				/* translators: %d: number of running tests. */
 				array( __( 'Tests running', 'audityourstore' ), sprintf( _n( '%d test', '%d tests', $audity_running, 'audityourstore' ), $audity_running ), true ),
 				array( __( 'Orders counted', 'audityourstore' ), class_exists( 'WooCommerce' ) ? __( 'Yes, by WooCommerce, while a test runs', 'audityourstore' ) : __( 'No shop found (WooCommerce is not active)', 'audityourstore' ), true ),

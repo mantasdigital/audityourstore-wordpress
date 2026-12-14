@@ -110,6 +110,10 @@
 .audity-empty { text-align: left; }
 .audity-modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100001; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .audity-modal { background: #fff; border-radius: 8px; padding: 16px; max-width: min(1100px, 100%); max-height: 90vh; overflow: auto; position: relative; }
+.audity-win-in > form { margin: 12px 0 0; }
+.audity-win-in h2 { margin-top: 0; }
+.audity-win-in label select { max-width: 100%; }
+.audity-modal.audity-win { max-width: 560px; margin: 0; }
 .audity-modal img { max-width: 100%; height: auto; display: block; }
 .audity-modal-close { position: sticky; top: 0; float: right; width: 44px; justify-content: center; font-size: 20px; }
 .audity-wrap :focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); outline-offset: 2px; }

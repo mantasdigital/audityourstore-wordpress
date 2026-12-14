@@ -34,7 +34,7 @@ class AUDITY_Core_Settings {
 			'terms_at'       => 0,
 			'marketing'      => false,
 			'cache_ok'       => array(), // Cache plugins the person allowed us to exclude our script from.
-			'live'           => false, // A test is running: the script is printed on the site.
+			'live'           => false, // A test is running or a winner is kept: the script is printed on the site.
 			'snippet_src'    => '',
 			'me'             => array(),
 			'me_at'          => 0,

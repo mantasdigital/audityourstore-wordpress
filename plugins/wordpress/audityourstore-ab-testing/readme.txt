@@ -18,6 +18,7 @@ Pick a part of any page on your site, change it for half your visitors, and see 
 * **Three kinds of change.** New words, hide it, or a new text or background colour.
 * **Goals that matter.** A WooCommerce purchase (counted by your store, once per order), a visit to a page such as your thank-you page, a click, a sent form, or a call booked with Calendly.
 * **Plain results.** "Too early to tell", "New version ahead", "New version wins", "Your page today wins" or "No real difference". A version wins only when the numbers are clear enough.
+* **You decide at a winner.** After at least 14 days, the plugin asks you: show the new version to everyone, end the test, or keep it running. In Settings you can choose that a test ends by itself, or that we do not ask.
 * **Private previews.** Open each version on your own site before you start. Only your browser sees it; nothing is counted.
 * **Safe with caching.** With your tick, the plugin asks your cache plugin (WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Speed Optimizer) through its own settings hooks not to delay the test script. Preview links are never cached. Undo any time in Settings.
 * **Stop any time.** Pause or end a test, and everyone sees your page as it is today, at once.
@@ -42,6 +43,7 @@ This plugin connects to the AuditYourStore service (https://ai.audityourstore.co
 * **Usage data, only after Connect and only while "Send usage data" is on (Settings > Usage data: OFF unless you tick it, untick any time):** the names of the plugin screens you open (for example "Tests"), the names of the plugin buttons you press (for example "Start") and test steps (made, started, previewed, the goal kind), with the plugin version. Kept on your site first and sent at most once a minute (with the hourly check too). Never what you type, page addresses, orders, visitors or anything about your customers. Switching it off removes anything waiting at once. It helps us improve the plugin and is never sold or shared.
 * **When you make or change a test, or open a preview:** the test (its name, pages, the part of the page and the change, the goal) is sent.
 * **While a test runs, on your site's pages:** visitors' browsers load the test script from https://ai.audityourstore.com/api/hab/s.js. It picks the version a visitor sees, keeps that choice in the visitor's browser (localStorage) and sends counts (a view, a goal). No names, emails or form contents. Preview links load https://ai.audityourstore.com/api/hab/p.js instead, which counts nothing.
+* **While you show a winner to everyone (you pressed Keep):** the same script shows that version. It counts nothing and sends no order.
 * **While a test runs, for each paid WooCommerce order:** the order total, its currency and a scrambled code made from the order number (never the number itself, never any customer detail).
 * **When you ask a question on the Help screen:** your question is sent, and the service answers from our help articles (with AI). Only if you then press "Send to a person" are the ticket's title, its details, your site address and, if you add one, a screenshot (PNG, JPEG or WebP, up to 3 MB) sent, and a person answers by email. The plugin reads your tickets and their answers when you open Help, and once an hour the number of new answers for the Help menu. None of this depends on usage data being on.
 
@@ -73,7 +75,7 @@ Yes. The change is made in the visitor's browser on the finished page, so it wor
 
 = Does it slow my site down? =
 
-No script is added to your pages while no test runs. While a test runs, one small script is loaded once per page.
+No script is added to your pages while no test runs and you keep no winner. While a test runs, or while you show a winner to everyone, one small script is loaded once per page.
 
 = Do I need Google Analytics? =
 

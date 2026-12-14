@@ -414,7 +414,7 @@
 				e.preventDefault();
 				close( false );
 			} else if ( e.key === 'Tab' ) {
-				var f = $$( 'button, a[href], input', box );
+				var f = $$( 'button, a[href], input:not([type="hidden"]), select', box );
 				if ( ! f.length ) {
 					return;
 				}
@@ -494,6 +494,36 @@
 			d.close( true );
 		} );
 		cancel.focus();
+	} );
+
+	// ---- "your test has a winner": the first card opens as a pop-up once per visit; closed, it stays on the page ----
+	$$( '[data-audity-win]' ).some( function ( card ) {
+		var key = 'audity_win_' + card.getAttribute( 'data-audity-win' );
+		try {
+			if ( window.sessionStorage.getItem( key ) ) {
+				return false;
+			}
+			window.sessionStorage.setItem( key, '1' );
+		} catch ( err ) {
+			return true;
+		}
+		var inner = $( '.audity-win-in', card );
+		var close = document.createElement( 'button' );
+		close.type = 'button';
+		close.className = 'button audity-modal-close';
+		close.textContent = '×';
+		close.setAttribute( 'aria-label', W.close || 'Close' );
+		inner.insertBefore( close, inner.firstChild );
+		var d = dialog( inner, card.getAttribute( 'aria-label' ), function () {
+			close.remove();
+			card.appendChild( inner );
+		} );
+		d.box.classList.add( 'audity-wrap', 'audity-win' );
+		close.addEventListener( 'click', function () {
+			d.close( false );
+		} );
+		close.focus();
+		return true;
 	} );
 
 	// ---- device switch (approvals) ------------------------------------------------------------------------------
