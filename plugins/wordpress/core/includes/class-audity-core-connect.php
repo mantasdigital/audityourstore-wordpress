@@ -75,13 +75,13 @@ class AUDITY_Core_Connect {
 	}
 
 	/**
-	 * Back to one of our screens.
+	 * Back to one of our screens (the link carries the screen nonce, so its query args are kept).
 	 *
 	 * @param string $page  Screen slug.
 	 * @param array  $query More query args.
 	 */
 	public static function back( $page, $query = array() ) {
-		wp_safe_redirect( add_query_arg( array_merge( array( 'page' => $page ), $query ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect( AUDITY_Core_Admin::screen_url( $page, $query ) );
 		exit;
 	}
 

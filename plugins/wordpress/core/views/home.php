@@ -213,7 +213,7 @@ $audity_button = function ( $action, $label, $class = 'button button-primary but
 						'title' => __( 'Make your first test.', 'audityourstore' ),
 						'why'   => __( 'Pick a part of a page, change it for half your visitors, and see which version gets more sales or sign-ups.', 'audityourstore' ),
 						'label' => __( 'Make a test', 'audityourstore' ),
-						'url'   => admin_url( 'admin.php?page=audity-tests&edit=new' ),
+						'url'   => AUDITY_Core_Admin::screen_url( 'audity-tests', array( 'edit' => 'new' ) ),
 					);
 					break;
 				default:
@@ -273,7 +273,7 @@ $audity_button = function ( $action, $label, $class = 'button button-primary but
 			</p>
 		<?php endif; ?>
 		<?php if ( empty( $st['tests'] ) ) : ?>
-			<p><?php esc_html_e( 'No tests yet.', 'audityourstore' ); ?> <a data-audity-track="test_new" href="<?php echo esc_url( admin_url( 'admin.php?page=audity-tests&edit=new' ) ); ?>"><?php esc_html_e( 'Make a test', 'audityourstore' ); ?></a></p>
+			<p><?php esc_html_e( 'No tests yet.', 'audityourstore' ); ?> <a data-audity-track="test_new" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array( 'edit' => 'new' ) ) ); ?>"><?php esc_html_e( 'Make a test', 'audityourstore' ); ?></a></p>
 		<?php else : ?>
 			<ul class="audity-mini-list">
 				<?php foreach ( array_slice( (array) $st['tests'], 0, 3 ) as $audity_t ) : ?>
@@ -292,7 +292,13 @@ $audity_button = function ( $action, $label, $class = 'button button-primary but
 				<?php foreach ( $audity_recent as $audity_a ) : ?>
 					<li>
 						<?php if ( ! empty( $audity_a['link'] ) ) : ?>
-							<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $audity_a['link'] ) ); ?>"><?php echo esc_html( $audity_a['text'] ); ?></a>
+							<?php
+							// Stored as "<screen>&<view args>": rebuilt with the screen nonce so the screen keeps the view.
+							$audity_parts = explode( '&', (string) $audity_a['link'], 2 );
+							$audity_largs = array();
+							wp_parse_str( isset( $audity_parts[1] ) ? $audity_parts[1] : '', $audity_largs );
+							?>
+							<a href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( $audity_parts[0], $audity_largs ) ); ?>"><?php echo esc_html( $audity_a['text'] ); ?></a>
 						<?php else : ?>
 							<?php echo esc_html( $audity_a['text'] ); ?>
 						<?php endif; ?>

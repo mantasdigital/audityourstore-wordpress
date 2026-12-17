@@ -10,8 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 $audity_post      = admin_url( 'admin-post.php' );
 $audity_connected = AUDITY_Core_Settings::connected();
-// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which ticket is open, nothing is changed.
-$audity_ticket_id = isset( $_GET['ticket'] ) ? sanitize_key( wp_unslash( $_GET['ticket'] ) ) : '';
+// The open ticket, only from our own links (nonce + capability, see arg()).
+$audity_ticket_id = sanitize_key( AUDITY_Core_Admin::arg( 'ticket' ) );
 $audity_thread    = ( $audity_connected && AUDITY_Core_Support::is_id( $audity_ticket_id ) ) ? AUDITY_Core_Support::thread( $audity_ticket_id ) : null;
 
 if ( $audity_thread ) :
@@ -151,7 +151,7 @@ $audity_list  = $audity_connected ? AUDITY_Core_Support::tickets() : null;
 			<ul class="audity-tickets">
 				<?php foreach ( $audity_list['tickets'] as $audity_t ) : ?>
 					<li>
-						<a href="<?php echo esc_url( add_query_arg( array( 'page' => 'audity-help', 'ticket' => $audity_t['id'] ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( $audity_t['subject'] ); ?></a>
+						<a href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-help', array( 'ticket' => $audity_t['id'] ) ) ); ?>"><?php echo esc_html( $audity_t['subject'] ); ?></a>
 						<?php if ( $audity_t['unread'] && 'closed' !== $audity_t['status'] ) : ?>
 							<span class="audity-chip is-first"><?php esc_html_e( 'New answer', 'audityourstore' ); ?></span>
 						<?php endif; ?>

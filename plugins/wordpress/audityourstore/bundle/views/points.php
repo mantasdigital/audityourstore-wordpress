@@ -8,17 +8,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$audity_base  = admin_url( 'admin.php?page=audity-points' );
+$audity_base  = AUDITY_Core_Admin::screen_url( 'audity-points' );
 $audity_prefs = AUDITY_Core_Admin::prefs();
-// Read-only view state from the address (filters, the open point). No action is taken from these.
-// phpcs:disable WordPress.Security.NonceVerification.Recommended
-$audity_view   = isset( $_GET['view'] ) && in_array( $_GET['view'], array( 'summary', 'list' ), true ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : $audity_prefs['view'];
-$audity_status = isset( $_GET['status'] ) && in_array( $_GET['status'], array( 'todo', 'done', 'answer', 'dismissed', 'all' ), true ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'todo';
-$audity_cat    = isset( $_GET['cat'] ) ? sanitize_text_field( wp_unslash( $_GET['cat'] ) ) : '';
-$audity_q      = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
-$audity_open   = isset( $_GET['point'] ) ? substr( sanitize_text_field( wp_unslash( $_GET['point'] ) ), 0, 200 ) : '';
-$audity_fresh  = isset( $_GET['refresh'] );
-// phpcs:enable WordPress.Security.NonceVerification.Recommended
+// View state from the address (filters, the open point), only from our own links (nonce + capability, see arg()).
+$audity_view   = in_array( AUDITY_Core_Admin::arg( 'view' ), array( 'summary', 'list' ), true ) ? AUDITY_Core_Admin::arg( 'view' ) : $audity_prefs['view'];
+$audity_status = in_array( AUDITY_Core_Admin::arg( 'status' ), array( 'todo', 'done', 'answer', 'dismissed', 'all' ), true ) ? AUDITY_Core_Admin::arg( 'status' ) : 'todo';
+$audity_cat    = AUDITY_Core_Admin::arg( 'cat' );
+$audity_q      = AUDITY_Core_Admin::arg( 'q' );
+$audity_open   = substr( AUDITY_Core_Admin::arg( 'point' ), 0, 200 );
+$audity_fresh  = '' !== AUDITY_Core_Admin::arg( 'refresh' );
 
 if ( ! AUDITY_Core_Settings::connected() ) {
 	AUDITY_Core_Admin::view( 'header', array( 'audity_title' => __( 'Points', 'audityourstore' ) ) );
@@ -474,6 +472,7 @@ foreach ( $audity_points as $audity_p ) {
 	?>
 	<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="audity-filters" role="search">
 		<input type="hidden" name="page" value="audity-points">
+		<?php wp_nonce_field( 'audity_view', '_audity', false ); ?>
 		<input type="hidden" name="view" value="list">
 		<input type="hidden" name="status" value="<?php echo esc_attr( $audity_status ); ?>">
 		<input type="hidden" name="cat" value="<?php echo esc_attr( $audity_cat ); ?>">
