@@ -15,7 +15,7 @@ if ( ! AUDITY_Core_Settings::connected() ) {
 	return;
 }
 
-$audity_res     = AUDITY_Core_Api::cached( 'audity_cache_designs', '/designs', 5 * MINUTE_IN_SECONDS, isset( $_GET['refresh'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only skips the cache.
+$audity_res     = AUDITY_Core_Api::cached( 'audity_cache_designs', '/designs', 5 * MINUTE_IN_SECONDS, '' !== AUDITY_Core_Admin::arg( 'refresh' ) );
 $audity_designs = isset( $audity_res['data']['designs'] ) && is_array( $audity_res['data']['designs'] ) ? $audity_res['data']['designs'] : array();
 if ( ! $audity_res['ok'] || ! empty( $audity_res['stale'] ) ) {
 	echo '<div class="notice notice-warning"><p>' . esc_html( $audity_res['error'] ) . '</p></div>';

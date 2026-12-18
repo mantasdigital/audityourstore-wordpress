@@ -21,7 +21,8 @@ class AUDITY_Core_Migrate {
 	 */
 	public static function init() {
 		self::run();
-		add_action( 'admin_init', array( __CLASS__, 'old_screen_links' ) );
+		add_action( 'wp_admin_page_not_found', array( __CLASS__, 'old_screen_links' ) ); // WordPress 7.2+.
+		add_action( 'admin_page_access_denied', array( __CLASS__, 'old_screen_links' ) ); // Before 7.2.
 	}
 
 	/**
@@ -73,13 +74,15 @@ class AUDITY_Core_Migrate {
 	}
 
 	/**
-	 * Links sent before the rename open admin.php?page=ays-home: send them to the same screen under its new name.
+	 * Links sent before the rename open admin.php?page=ays-home, a screen that no longer exists, so WordPress stops it:
+	 * send them to the same screen under its new name. The screen name is the one WordPress itself read ($plugin_page).
 	 */
 	public static function old_screen_links() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which screen to open, changes nothing.
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( 0 === strpos( $page, 'ays-' ) && current_user_can( 'manage_options' ) ) {
-			wp_safe_redirect( admin_url( 'admin.php?page=audity-' . substr( $page, 4 ) ) );
+		global $plugin_page;
+		$page = sanitize_key( (string) $plugin_page );
+		$new  = 'audity-' . substr( $page, 4 );
+		if ( 0 === strpos( $page, 'ays-' ) && current_user_can( 'manage_options' ) && array_key_exists( $new, AUDITY_Core_Admin::screens() ) ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=' . $new ) );
 			exit;
 		}
 	}

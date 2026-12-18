@@ -268,7 +268,8 @@ class AUDITY_Core_Support {
 		}
 		$subject = isset( $_POST['audity_subject'] ) ? sanitize_text_field( wp_unslash( $_POST['audity_subject'] ) ) : '';
 		$body    = isset( $_POST['audity_body'] ) ? sanitize_textarea_field( wp_unslash( $_POST['audity_body'] ) ) : '';
-		$shot    = self::uploaded_shot();
+		// The upload's fields as PHP gave them (no text to sanitize: checked in uploaded_shot() by error, size and real image type).
+		$shot = self::uploaded_shot( isset( $_FILES['audity_shot'] ) && is_array( $_FILES['audity_shot'] ) ? array_map( 'wp_unslash', $_FILES['audity_shot'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( is_string( $shot ) ) {
 			AUDITY_Core_Connect::flash( 'error', $shot );
 			AUDITY_Core_Connect::back( 'audity-help', array( 'asked' => '1' ) );
@@ -308,14 +309,13 @@ class AUDITY_Core_Support {
 	/**
 	 * The screenshot of the ticket form: none (null), the picture (array), or why it cannot be sent (string).
 	 *
+	 * @param array $f The upload's fields ($_FILES['audity_shot'], read in handle_open() after its nonce check).
 	 * @return array|string|null
 	 */
-	private static function uploaded_shot() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce was checked in handle_open().
-		if ( empty( $_FILES['audity_shot'] ) || ! is_array( $_FILES['audity_shot'] ) || ! isset( $_FILES['audity_shot']['error'], $_FILES['audity_shot']['tmp_name'], $_FILES['audity_shot']['size'], $_FILES['audity_shot']['name'] ) ) {
+	private static function uploaded_shot( $f ) {
+		if ( ! isset( $f['error'], $f['tmp_name'], $f['size'], $f['name'] ) ) {
 			return null;
 		}
-		$f = array_map( 'wp_unslash', $_FILES['audity_shot'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked below: upload error, size, real image type.
 		if ( UPLOAD_ERR_NO_FILE === (int) $f['error'] ) {
 			return null;
 		}

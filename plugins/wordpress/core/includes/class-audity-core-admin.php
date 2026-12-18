@@ -28,6 +28,34 @@ class AUDITY_Core_Admin {
 	}
 
 	/**
+	 * A link to one of our screens. It carries a nonce, so the screen can trust what the address asks it to show.
+	 *
+	 * @param string $page Screen slug (audity-…).
+	 * @param array  $args What the screen shows (view, status, ticket, …).
+	 * @return string
+	 */
+	public static function screen_url( $page, $args = array() ) {
+		return add_query_arg( array_map( 'rawurlencode', array_merge( array( 'page' => $page ), $args, array( '_audity' => wp_create_nonce( 'audity_view' ) ) ) ), admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * One value from the screen's address (?status=…), or '' when it is missing, the link did not come from our screens
+	 * (no valid nonce) or the user may not manage the plugin. The screen then shows its default.
+	 *
+	 * @param string $key Query argument.
+	 * @return string
+	 */
+	public static function arg( $key ) {
+		if ( ! isset( $_GET[ $key ], $_GET['_audity'] ) || ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_audity'] ) ), 'audity_view' ) ) {
+			return '';
+		}
+		return sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
+	}
+
+	/**
 	 * Is the all-in-one plugin running (Points, Designs, the free audit)?
 	 *
 	 * @return bool
@@ -89,7 +117,7 @@ class AUDITY_Core_Admin {
 	 * @param string $hook Admin page hook.
 	 */
 	public static function assets( $hook ) {
-		if ( false === strpos( (string) $hook, 'ays-' ) ) {
+		if ( false === strpos( (string) $hook, 'audity-' ) ) {
 			return;
 		}
 		$prefs = self::prefs();
@@ -211,7 +239,7 @@ class AUDITY_Core_Admin {
 			);
 			self::inline_dismiss();
 		}
-		if ( false !== strpos( (string) $screen->id, 'ays-' ) && self::bundle() && AUDITY_Core_Connect::other_active( 'all' ) && ! in_array( 'both', $gone, true ) ) {
+		if ( false !== strpos( (string) $screen->id, 'audity-' ) && self::bundle() && AUDITY_Core_Connect::other_active( 'all' ) && ! in_array( 'both', $gone, true ) ) {
 			printf(
 				'<div class="notice notice-info is-dismissible" data-audity-notice="both"><p>%s</p></div>',
 				esc_html__( 'A/B testing now runs inside AuditYourStore. Your tests keep running. You can deactivate the A/B Testing plugin, or keep it.', 'audityourstore' )
@@ -504,8 +532,7 @@ class AUDITY_Core_Admin {
 	 * Tests.
 	 */
 	public static function render_tests() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which screen is open, nothing is changed.
-		$audity_screen = isset( $_GET['edit'] ) ? 'test_editor' : ( isset( $_GET['end'] ) ? 'test_end' : 'tests' );
+		$audity_screen = '' !== self::arg( 'edit' ) ? 'test_editor' : ( '' !== self::arg( 'end' ) ? 'test_end' : 'tests' );
 		AUDITY_Core_Usage::view( $audity_screen );
 		if ( 'test_editor' === $audity_screen ) {
 			AUDITY_Core_Usage::record( 'editor_opened' );
@@ -517,8 +544,7 @@ class AUDITY_Core_Admin {
 	 * Approvals.
 	 */
 	public static function render_approvals() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which screen is open, nothing is changed.
-		AUDITY_Core_Usage::view( isset( $_GET['change'] ) ? 'change_preview' : 'approvals' );
+		AUDITY_Core_Usage::view( '' !== self::arg( 'change' ) ? 'change_preview' : 'approvals' );
 		self::view( 'approvals' );
 	}
 

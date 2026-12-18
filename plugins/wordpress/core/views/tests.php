@@ -8,10 +8,10 @@
 defined( 'ABSPATH' ) || exit;
 
 $audity_post = admin_url( 'admin-post.php' );
-$audity_list = admin_url( 'admin.php?page=audity-tests' );
-// Read-only screen choice from the address (no action is taken from it).
-$audity_edit = isset( $_GET['edit'] ) ? sanitize_text_field( wp_unslash( $_GET['edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$audity_end  = isset( $_GET['end'] ) ? AUDITY_Core_Tests::clean_id( sanitize_text_field( wp_unslash( $_GET['end'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$audity_list = AUDITY_Core_Admin::screen_url( 'audity-tests' );
+// Screen choice from the address, only from our own links (nonce + capability, see arg()).
+$audity_edit = AUDITY_Core_Admin::arg( 'edit' );
+$audity_end  = AUDITY_Core_Tests::clean_id( AUDITY_Core_Admin::arg( 'end' ) );
 
 if ( ! AUDITY_Core_Settings::connected() ) {
 	AUDITY_Core_Admin::view( 'header', array( 'audity_title' => __( 'Tests', 'audityourstore' ) ) );
@@ -141,12 +141,12 @@ if ( '' !== $audity_edit ) {
 	return;
 }
 
-$audity_sum = AUDITY_Core_Tests::summary( isset( $_GET['refresh'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only skips the cache.
+$audity_sum = AUDITY_Core_Tests::summary( '' !== AUDITY_Core_Admin::arg( 'refresh' ) );
 AUDITY_Core_Admin::view(
 	'header',
 	array(
 		'audity_title'  => __( 'Tests', 'audityourstore' ),
-		'audity_action' => array( __( 'New test', 'audityourstore' ), admin_url( 'admin.php?page=audity-tests&edit=new' ) ),
+		'audity_action' => array( __( 'New test', 'audityourstore' ), AUDITY_Core_Admin::screen_url( 'audity-tests', array( 'edit' => 'new' ) ) ),
 	)
 );
 if ( ! $audity_sum['ok'] || ! empty( $audity_sum['stale'] ) ) {
@@ -162,7 +162,7 @@ AUDITY_Core_Admin::view( 'test-winner', array( 'audity_tests' => $audity_sum['te
 <?php if ( empty( $audity_sum['tests'] ) ) : ?>
 	<div class="audity-card audity-empty">
 		<p><?php esc_html_e( 'No tests yet.', 'audityourstore' ); ?></p>
-		<p><a class="button button-primary" data-audity-track="test_new" href="<?php echo esc_url( admin_url( 'admin.php?page=audity-tests&edit=new' ) ); ?>"><?php esc_html_e( 'Pick a part of a page to test', 'audityourstore' ); ?></a></p>
+		<p><a class="button button-primary" data-audity-track="test_new" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array( 'edit' => 'new' ) ) ); ?>"><?php esc_html_e( 'Pick a part of a page to test', 'audityourstore' ); ?></a></p>
 	</div>
 <?php else : ?>
 	<ul class="audity-tests">
@@ -264,7 +264,7 @@ AUDITY_Core_Admin::view( 'test-winner', array( 'audity_tests' => $audity_sum['te
 						</form>
 					<?php endforeach; ?>
 					<?php if ( in_array( $audity_status, array( 'draft', 'paused' ), true ) ) : ?>
-						<a class="button-link" href="<?php echo esc_url( admin_url( 'admin.php?page=audity-tests&edit=' . $audity_tid ) ); ?>"><?php esc_html_e( 'Edit', 'audityourstore' ); ?></a>
+						<a class="button-link" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array( 'edit' => $audity_tid ) ) ); ?>"><?php esc_html_e( 'Edit', 'audityourstore' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</li>

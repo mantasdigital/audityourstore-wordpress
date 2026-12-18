@@ -461,7 +461,7 @@ class AUDITY_Staging {
 					'action'          => 'copy',
 					'kind'            => 'wp_draft',
 					'ref'             => 'post:' . (int) $draft,
-					'previewUrl'      => add_query_arg( array( 'page' => 'audity-approvals', 'change' => $id ), admin_url( 'admin.php' ) ),
+					'previewUrl'      => admin_url( 'admin.php?page=audity-approvals' ), // Opened from the AuditYourStore site: it cannot carry our screen nonce, so it opens Approvals itself.
 					'baseFingerprint' => $copy['base'],
 				)
 			);
@@ -489,7 +489,7 @@ class AUDITY_Staging {
 					'action'          => 'copy',
 					'kind'            => 'wp_css',
 					'ref'             => 'css:' . $id,
-					'previewUrl'      => add_query_arg( array( 'page' => 'audity-approvals', 'change' => $id ), admin_url( 'admin.php' ) ),
+					'previewUrl'      => admin_url( 'admin.php?page=audity-approvals' ), // Opened from the AuditYourStore site: it cannot carry our screen nonce, so it opens Approvals itself.
 					'baseFingerprint' => $copy['base'],
 				)
 			);
@@ -781,9 +781,9 @@ class AUDITY_Staging {
 		if ( '' === $spec['kind'] && ! $copy && ! ( $live && 'test' === $c['publishMode'] ) && ! ( 'approved' === $c['status'] && $c['canTest'] ) ) {
 			return;
 		}
-		// Read-only screen choice from the address: which confirm step is open.
-		$ask  = isset( $_GET['audity_ask'] ) ? sanitize_key( wp_unslash( $_GET['audity_ask'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$base = add_query_arg( array( 'page' => 'audity-approvals', 'change' => $id ), admin_url( 'admin.php' ) );
+		// Which confirm step is open, only from our own links (nonce + capability, see AUDITY_Core_Admin::arg()).
+		$ask  = sanitize_key( AUDITY_Core_Admin::arg( 'audity_ask' ) );
+		$base = AUDITY_Core_Admin::screen_url( 'audity-approvals', array( 'change' => $id ) );
 		echo '<section class="audity-copy" aria-labelledby="audity-copy-h"><h3 id="audity-copy-h">' . esc_html__( 'Try it on a copy first', 'audityourstore' ) . '</h3>';
 		if ( $copy || ! empty( $c['copy'] ) ) {
 			echo '<p><span class="audity-badge">' . esc_html( self::words( $c, $copy ) ) . '</span></p>';

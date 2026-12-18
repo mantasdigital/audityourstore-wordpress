@@ -419,7 +419,13 @@ class AUDITY_Bundle {
 					'title' => sprintf( _n( '%d point needs your answer.', '%d points need your answer.', (int) $st['points']['checksOpen'], 'audityourstore' ), (int) $st['points']['checksOpen'] ),
 					'why'   => __( 'We could not confirm these on your site. Yes, No or Not sure is enough.', 'audityourstore' ),
 					'label' => __( 'Answer them', 'audityourstore' ),
-					'url'   => admin_url( 'admin.php?page=audity-points&view=list&status=answer' ),
+					'url'   => AUDITY_Core_Admin::screen_url(
+						'audity-points',
+						array(
+							'view'   => 'list',
+							'status' => 'answer',
+						)
+					),
 				);
 			case 'read_points':
 				return array(
@@ -755,8 +761,7 @@ class AUDITY_Bundle {
 	 * Points screen.
 	 */
 	public static function render_points() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which screen is open, nothing is changed.
-		AUDITY_Core_Usage::view( isset( $_GET['point'] ) ? 'point' : 'points' );
+		AUDITY_Core_Usage::view( '' !== AUDITY_Core_Admin::arg( 'point' ) ? 'point' : 'points' );
 		include __DIR__ . '/views/points.php';
 	}
 

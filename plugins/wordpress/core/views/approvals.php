@@ -7,10 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$audity_base = admin_url( 'admin.php?page=audity-approvals' );
-// Read-only screen choice from the address.
-$audity_seg    = isset( $_GET['show'] ) ? sanitize_key( wp_unslash( $_GET['show'] ) ) : 'ready'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$audity_change = isset( $_GET['change'] ) ? strtolower( sanitize_text_field( wp_unslash( $_GET['change'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$audity_base = AUDITY_Core_Admin::screen_url( 'audity-approvals' );
+// Screen choice from the address, only from our own links (nonce + capability, see arg()).
+$audity_seg    = sanitize_key( AUDITY_Core_Admin::arg( 'show' ) );
+$audity_change = strtolower( AUDITY_Core_Admin::arg( 'change' ) );
 $audity_seg    = in_array( $audity_seg, array( 'ready', 'prepared', 'history' ), true ) ? $audity_seg : 'ready';
 
 if ( ! AUDITY_Core_Settings::connected() ) {
