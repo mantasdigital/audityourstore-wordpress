@@ -152,3 +152,6 @@
 .audity-thread-item.is-ai, .audity-thread-item.is-staff { background: #f0f6fc; border-color: #c5d9ed; }
 .audity-thread-who { margin: 0 0 4px; }
 .audity-thread-item p { max-width: 72ch; }
+.audity-more { margin: 12px 0; }
+.audity-more > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+.audity-scroll { overflow-x: auto; }

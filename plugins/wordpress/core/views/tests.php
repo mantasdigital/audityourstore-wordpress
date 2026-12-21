@@ -45,6 +45,12 @@ if ( '' !== $audity_end ) {
 	return;
 }
 
+$audity_vid = AUDITY_Core_Tests::clean_id( AUDITY_Core_Admin::arg( 'visitors' ) );
+if ( '' !== $audity_vid ) {
+	AUDITY_Core_Admin::view( 'test-visitors', array( 'audity_id' => $audity_vid ) );
+	return;
+}
+
 if ( '' !== $audity_edit ) {
 	$audity_id   = 'new' === $audity_edit ? '' : AUDITY_Core_Tests::clean_id( $audity_edit );
 	$audity_test = $audity_id ? AUDITY_Core_Tests::one( $audity_id ) : null;
@@ -133,7 +139,40 @@ if ( '' !== $audity_edit ) {
 				<a class="button" href="<?php echo esc_url( $audity_pick ); ?>" target="_blank" rel="opener" data-audity-pick="goal_value"><?php esc_html_e( 'Pick it on your page', 'audityourstore' ); ?></a>
 			</p>
 		</fieldset>
-		<p class="description"><?php esc_html_e( 'Half your visitors see your page today, half see the new version. Nothing changes on your site until you press Start.', 'audityourstore' ); ?></p>
+		<?php
+		$audity_simple = AUDITY_Core_Tests::simple_groups( $audity_test );
+		$audity_share  = isset( $audity_test['weightB'] ) && empty( $audity_test['changesC'] ) ? (int) $audity_test['weightB'] : 50;
+		$audity_opts   = AUDITY_Core_Tests::visitor_options();
+		?>
+		<details class="audity-more"<?php echo 50 !== $audity_share || ( $audity_simple && array_filter( $audity_simple ) ) ? ' open' : ''; ?>>
+			<summary><strong><?php esc_html_e( 'More options (you can skip this)', 'audityourstore' ); ?></strong></summary>
+			<p>
+				<label for="audity-share"><?php esc_html_e( 'How many visitors see the new version, in %', 'audityourstore' ); ?></label><br>
+				<input id="audity-share" type="number" name="new_share" min="1" max="99" value="<?php echo esc_attr( $audity_share ); ?>" class="small-text">
+			</p>
+			<?php if ( null === $audity_simple ) : ?>
+				<p class="description"><?php esc_html_e( 'This test has groups of visitors. Change them with "Countries and devices" in the list of tests.', 'audityourstore' ); ?></p>
+			<?php elseif ( $audity_opts['countries'] ) : ?>
+				<input type="hidden" name="groups_shown" value="1">
+				<p>
+					<label for="audity-countries"><?php esc_html_e( 'Only for visitors from these countries', 'audityourstore' ); ?></label><br>
+					<select id="audity-countries" name="only_countries[]" multiple size="6" aria-describedby="audity-countries-help">
+						<?php foreach ( $audity_opts['countries'] as $audity_o ) : ?>
+							<option value="<?php echo esc_attr( $audity_o['value'] ); ?>" <?php selected( in_array( $audity_o['value'], $audity_simple['countries'], true ) ); ?>><?php echo esc_html( $audity_o['label'] ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<br><span id="audity-countries-help" class="description"><?php esc_html_e( 'Pick nothing for every country. Hold Ctrl (Cmd on a Mac) to pick more than one, or to take one away.', 'audityourstore' ); ?></span>
+				</p>
+				<fieldset>
+					<legend><?php esc_html_e( 'Only on these devices (tick nothing for all)', 'audityourstore' ); ?></legend>
+					<?php foreach ( $audity_opts['devices'] as $audity_o ) : ?>
+						<label class="audity-radio"><input type="checkbox" name="only_devices[]" value="<?php echo esc_attr( $audity_o['value'] ); ?>" <?php checked( in_array( $audity_o['value'], $audity_simple['devices'], true ) ); ?>> <?php echo esc_html( $audity_o['label'] ); ?></label>
+					<?php endforeach; ?>
+				</fieldset>
+				<p class="description"><?php esc_html_e( 'Everyone else sees your page as it is today and is not counted. After you save, "Countries and devices" in the list of tests can do more: another share, or always one version, per country or device.', 'audityourstore' ); ?></p>
+			<?php endif; ?>
+		</details>
+		<p class="description"><?php esc_html_e( 'If you leave "More options" alone, half your visitors see your page today and half see the new version. Nothing changes on your site until you press Start.', 'audityourstore' ); ?></p>
 		<p><button type="submit" class="button button-primary button-large" data-audity-once><?php esc_html_e( 'Save the test', 'audityourstore' ); ?></button></p>
 	</form>
 	</div>
@@ -141,7 +180,9 @@ if ( '' !== $audity_edit ) {
 	return;
 }
 
-$audity_sum = AUDITY_Core_Tests::summary( '' !== AUDITY_Core_Admin::arg( 'refresh' ) );
+$audity_dates = AUDITY_Core_Tests::range();
+$audity_who   = AUDITY_Core_Tests::who();
+$audity_sum   = AUDITY_Core_Tests::summary( '' !== AUDITY_Core_Admin::arg( 'refresh' ), AUDITY_Core_Tests::range_query( $audity_dates, $audity_who ) );
 AUDITY_Core_Admin::view(
 	'header',
 	array(
@@ -165,6 +206,16 @@ AUDITY_Core_Admin::view( 'test-winner', array( 'audity_tests' => $audity_sum['te
 		<p><a class="button button-primary" data-audity-track="test_new" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array( 'edit' => 'new' ) ) ); ?>"><?php esc_html_e( 'Pick a part of a page to test', 'audityourstore' ); ?></a></p>
 	</div>
 <?php else : ?>
+	<?php
+	AUDITY_Core_Admin::view(
+		'test-range',
+		array(
+			'audity_range' => $audity_dates,
+			'audity_who'   => $audity_who,
+			'audity_kinds' => $audity_sum['kinds'],
+		)
+	);
+	?>
 	<ul class="audity-tests">
 		<?php foreach ( $audity_sum['tests'] as $audity_t ) : ?>
 			<?php
@@ -180,6 +231,11 @@ AUDITY_Core_Admin::view( 'test-winner', array( 'audity_tests' => $audity_sum['te
 					<h2><?php echo esc_html( isset( $audity_t['name'] ) ? $audity_t['name'] : '' ); ?></h2>
 					<span class="audity-pill is-<?php echo esc_attr( isset( $audity_t['stage'] ) ? $audity_t['stage'] : 'draft' ); ?>"><?php echo esc_html( isset( $audity_t['words'] ) ? $audity_t['words'] : '' ); ?></span>
 				</div>
+				<?php
+				if ( ! empty( $audity_t['range'] ) ) {
+					AUDITY_Core_Admin::view( 'test-range', array( 'audity_result' => $audity_t['range'] ) );
+				}
+				?>
 				<?php if ( ! empty( $audity_t['sentence'] ) ) : ?>
 					<p class="audity-verdict"><?php echo esc_html( $audity_t['sentence'] ); ?></p>
 				<?php endif; ?>
@@ -263,6 +319,7 @@ AUDITY_Core_Admin::view( 'test-winner', array( 'audity_tests' => $audity_sum['te
 							<button type="submit" class="<?php echo esc_attr( $audity_b[1] ); ?>" data-audity-once><?php echo esc_html( $audity_b[0] ); ?></button>
 						</form>
 					<?php endforeach; ?>
+					<a class="button" data-audity-track="test_visitors" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array_merge( array( 'visitors' => $audity_tid ), $audity_dates, '' !== $audity_who ? array( 'who' => $audity_who ) : array() ) ) ); ?>"><?php esc_html_e( 'Countries and devices', 'audityourstore' ); ?></a>
 					<?php if ( in_array( $audity_status, array( 'draft', 'paused' ), true ) ) : ?>
 						<a class="button-link" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array( 'edit' => $audity_tid ) ) ); ?>"><?php esc_html_e( 'Edit', 'audityourstore' ); ?></a>
 					<?php endif; ?>
