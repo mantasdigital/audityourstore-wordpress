@@ -56,6 +56,22 @@ class AUDITY_Core_Admin {
 	}
 
 	/**
+	 * The same for a list (?key[]=a&key[]=b, or one ?key=a), at most 60 values.
+	 *
+	 * @param string $key Query argument.
+	 * @return array
+	 */
+	public static function arg_list( $key ) {
+		if ( ! isset( $_GET[ $key ], $_GET['_audity'] ) || ! current_user_can( 'manage_options' ) ) {
+			return array();
+		}
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_audity'] ) ), 'audity_view' ) ) {
+			return array();
+		}
+		return array_slice( array_map( 'sanitize_text_field', array_filter( (array) wp_unslash( $_GET[ $key ] ), 'is_string' ) ), 0, 60 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is cleaned here.
+	}
+
+	/**
 	 * Is the all-in-one plugin running (Points, Designs, the free audit)?
 	 *
 	 * @return bool

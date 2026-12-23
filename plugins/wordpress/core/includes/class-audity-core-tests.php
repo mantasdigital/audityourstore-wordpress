@@ -25,6 +25,7 @@ class AUDITY_Core_Tests {
 		add_action( 'admin_post_audity_test_action', array( __CLASS__, 'handle_action' ) );
 		add_action( 'admin_post_audity_test_preview', array( __CLASS__, 'handle_preview' ) );
 		add_action( 'admin_post_audity_test_win', array( __CLASS__, 'handle_win' ) );
+		add_action( 'admin_post_audity_test_visitors', array( __CLASS__, 'handle_visitors' ) );
 	}
 
 	/**
@@ -120,24 +121,90 @@ class AUDITY_Core_Tests {
 	}
 
 	/**
+	 * The dates picked on the screen (?from=&to=): only real dates, from never after to. Empty = the whole test.
+	 *
+	 * @return array { from: string, to: string } or an empty array.
+	 */
+	public static function range() {
+		$out = array();
+		foreach ( array( 'from', 'to' ) as $k ) {
+			$v = AUDITY_Core_Admin::arg( $k );
+			if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $v, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+				$out[ $k ] = $v;
+			}
+		}
+		if ( ! $out ) {
+			return array();
+		}
+		$to   = isset( $out['to'] ) ? $out['to'] : gmdate( 'Y-m-d' );
+		$from = isset( $out['from'] ) ? $out['from'] : $to;
+		return $from <= $to ? array(
+			'from' => $from,
+			'to'   => $to,
+		) : array(
+			'from' => $to,
+			'to'   => $from,
+		);
+	}
+
+	/**
+	 * The visitors picked on the screen (?who[]=country:DE&who[]=country:FR or ?who=country:DE,FR) as "country:DE,FR".
+	 * One kind at a time: values of another kind than the first are left out. '' = all visitors.
+	 *
+	 * @return string
+	 */
+	public static function who() {
+		$kind = '';
+		$vals = array();
+		foreach ( AUDITY_Core_Admin::arg_list( 'who' ) as $v ) {
+			$parts = explode( ':', $v, 2 );
+			if ( 2 !== count( $parts ) || ! preg_match( '/^[a-z]{2,12}$/', $parts[0] ) || ( '' !== $kind && $kind !== $parts[0] ) ) {
+				continue;
+			}
+			$kind = $parts[0];
+			$vals = array_merge( $vals, array_filter( array_map( 'trim', explode( ',', $parts[1] ) ), 'strlen' ) );
+		}
+		$vals = array_slice( array_values( array_unique( $vals ) ), 0, 40 );
+		return $vals ? $kind . ':' . implode( ',', $vals ) : '';
+	}
+
+	/**
+	 * Those dates for the service's address.
+	 *
+	 * @param array  $range A value of range().
+	 * @param string $who   A value of who().
+	 * @return string
+	 */
+	public static function range_query( $range, $who = '' ) {
+		$out = $range ? array( 'from=' . $range['from'], 'to=' . $range['to'] ) : array();
+		if ( '' !== $who ) {
+			$out[] = 'who=' . rawurlencode( $who );
+		}
+		return implode( '&', $out );
+	}
+
+	/**
 	 * The tests with their verdicts (cached 2 minutes).
 	 *
-	 * @param bool $fresh Skip the cache.
+	 * @param bool   $fresh Skip the cache.
+	 * @param string $query The dates and visitors as range_query() gives them, or '' for the whole test. Never cached.
 	 * @return array
 	 */
-	public static function summary( $fresh = false ) {
+	public static function summary( $fresh = false, $query = '' ) {
 		if ( ! AUDITY_Core_Settings::connected() ) {
 			return array(
 				'ok'    => false,
 				'tests' => array(),
+				'kinds' => array(),
 				'error' => '',
 			);
 		}
-		$res   = AUDITY_Core_Api::cached( 'audity_cache_tests', '/tests/summary', 2 * MINUTE_IN_SECONDS, $fresh );
+		$res   = '' !== $query ? AUDITY_Core_Api::request( 'GET', '/tests/summary?' . $query ) : AUDITY_Core_Api::cached( 'audity_cache_tests', '/tests/summary', 2 * MINUTE_IN_SECONDS, $fresh );
 		$tests = isset( $res['data']['tests'] ) && is_array( $res['data']['tests'] ) ? $res['data']['tests'] : array();
 		return array(
 			'ok'    => $res['ok'],
 			'tests' => $tests,
+			'kinds' => isset( $res['data']['whoOptions'] ) && is_array( $res['data']['whoOptions'] ) ? $res['data']['whoOptions'] : array(),
 			'error' => isset( $res['error'] ) ? $res['error'] : '',
 			'stale' => ! empty( $res['stale'] ),
 		);
@@ -160,6 +227,105 @@ class AUDITY_Core_Tests {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The countries and devices the service knows (kept for a day), or empty lists.
+	 *
+	 * @return array { countries: array, devices: array }
+	 */
+	public static function visitor_options() {
+		$res  = AUDITY_Core_Api::cached( 'audity_cache_visitor_options', '/tests/options', DAY_IN_SECONDS );
+		$data = isset( $res['data'] ) && is_array( $res['data'] ) ? $res['data'] : array();
+		return array(
+			'countries' => isset( $data['countries'] ) && is_array( $data['countries'] ) ? $data['countries'] : array(),
+			'devices'   => isset( $data['devices'] ) && is_array( $data['devices'] ) ? $data['devices'] : array(),
+		);
+	}
+
+	/**
+	 * The test's groups as the editor's two simple fields show them: "only visitors from these countries / devices".
+	 * Null when the groups say more than that (they are then changed on their own screen, and the editor leaves them alone).
+	 *
+	 * @param array|null $test The test, or null for a new one.
+	 * @return array|null { countries: string[], devices: string[] }
+	 */
+	public static function simple_groups( $test ) {
+		$rules = isset( $test['visitorRules'] ) && is_array( $test['visitorRules'] ) ? $test['visitorRules'] : array();
+		$list  = isset( $rules['rules'] ) && is_array( $rules['rules'] ) ? $rules['rules'] : array();
+		$out   = array(
+			'countries' => array(),
+			'devices'   => array(),
+		);
+		if ( ! $list ) {
+			return $out;
+		}
+		$r = $list[0];
+		if ( 1 !== count( $list ) || ! isset( $rules['rest'] ) || 'A' !== $rules['rest'] || ! isset( $r['show'] ) || 'test' !== $r['show'] || array_diff( array_keys( $r ), array( 'countries', 'devices', 'show' ) ) ) {
+			return null;
+		}
+		$out['countries'] = isset( $r['countries'] ) ? array_map( 'strval', (array) $r['countries'] ) : array();
+		$out['devices']   = isset( $r['devices'] ) ? array_map( 'strval', (array) $r['devices'] ) : array();
+		return $out;
+	}
+
+	/**
+	 * A list of short codes from a form (country codes, device names).
+	 *
+	 * @param mixed $raw Raw.
+	 * @return string[]
+	 */
+	private static function codes( $raw ) {
+		$out = array();
+		foreach ( (array) $raw as $v ) {
+			$v = is_string( $v ) ? sanitize_text_field( $v ) : '';
+			if ( preg_match( '/^[A-Za-z]{2,10}$/', $v ) ) {
+				$out[] = $v;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Adds or removes a group of visitors, or sets what everyone else sees.
+	 */
+	public static function handle_visitors() {
+		AUDITY_Core_Connect::check_post( 'audity_test_visitors' );
+		check_admin_referer( 'audity_test_visitors' ); // Same nonce, checked again with WordPress's own function so it is visible in this function.
+		$id = isset( $_POST['test_id'] ) ? self::clean_id( sanitize_text_field( wp_unslash( $_POST['test_id'] ) ) ) : '';
+		$do = isset( $_POST['vis_do'] ) ? sanitize_key( wp_unslash( $_POST['vis_do'] ) ) : '';
+		if ( '' === $id || ! in_array( $do, array( 'add', 'remove', 'rest' ), true ) ) {
+			AUDITY_Core_Connect::back( 'audity-tests' );
+		}
+		$show = isset( $_POST['vis_show'] ) ? sanitize_text_field( wp_unslash( $_POST['vis_show'] ) ) : 'test';
+		$body = array( 'do' => $do );
+		if ( 'remove' === $do ) {
+			$body['key'] = isset( $_POST['vis_key'] ) ? sanitize_key( wp_unslash( $_POST['vis_key'] ) ) : '';
+		} elseif ( 'rest' === $do ) {
+			$body['show'] = $show;
+		} else {
+			$rule = array( 'show' => 'own' === $show ? 'test' : $show );
+			if ( 'own' === $show ) {
+				$share         = isset( $_POST['vis_share'] ) ? absint( $_POST['vis_share'] ) : 50;
+				$rule['split'] = array( 100 - $share, $share );
+			}
+			foreach ( array( 'countries', 'devices', 'browsers', 'systems' ) as $field ) {
+				$codes = isset( $_POST[ 'vis_' . $field ] ) ? self::codes( map_deep( wp_unslash( $_POST[ 'vis_' . $field ] ), 'sanitize_text_field' ) ) : array();
+				if ( $codes ) {
+					$rule[ $field ] = $codes;
+				}
+			}
+			$body['rule'] = $rule;
+		}
+		$res = AUDITY_Core_Api::request( 'POST', '/tests/' . rawurlencode( $id ) . '/visitors', $body );
+		delete_transient( 'audity_cache_tests' );
+		if ( $res['ok'] ) {
+			AUDITY_Core_Usage::record( 'click', array( 'target' => 'visitors_' . $do ) );
+			AUDITY_Core_Connect::flash( 'success', __( 'Saved. Visitors get it within 5 minutes.', 'audityourstore' ) );
+		} else {
+			AUDITY_Core_Connect::flash( 'error', $res['error'] );
+		}
+		AUDITY_Core_Connect::back( 'audity-tests', array( 'visitors' => $id ) );
 	}
 
 	/**
@@ -242,19 +408,41 @@ class AUDITY_Core_Tests {
 				'error' => 'url' === $goal ? __( 'Write the address of the page that counts (for example /thank-you).', 'audityourstore' ) : __( 'Pick the button or form that counts.', 'audityourstore' ),
 			);
 		}
+		$share = isset( $post['new_share'] ) ? absint( $post['new_share'] ) : 50;
+		if ( $share < 1 || $share > 99 ) {
+			return array(
+				'ok'    => false,
+				'error' => __( 'The share of visitors who see the new version must be from 1 to 99.', 'audityourstore' ),
+			);
+		}
+		$body = array(
+			'name'      => $name,
+			'pageMatch' => $page,
+			'changes'   => array( $change ),
+			'goal'      => array(
+				'kind'  => $goal,
+				'value' => in_array( $goal, array( 'purchase', 'booking' ), true ) ? '' : $goal_val,
+			),
+			'weightA'   => 100 - $share,
+			'weightB'   => $share,
+		);
+		// Only when the form showed these fields: left out = the service keeps the test's groups as they are.
+		if ( ! empty( $post['groups_shown'] ) ) {
+			$only = array_filter(
+				array(
+					'countries' => self::codes( isset( $post['only_countries'] ) ? $post['only_countries'] : array() ),
+					'devices'   => self::codes( isset( $post['only_devices'] ) ? $post['only_devices'] : array() ),
+				)
+			);
+
+			$body['visitorRules'] = $only ? array(
+				'rules' => array( array_merge( $only, array( 'show' => 'test' ) ) ),
+				'rest'  => 'A',
+			) : null;
+		}
 		return array(
 			'ok'   => true,
-			'body' => array(
-				'name'      => $name,
-				'pageMatch' => $page,
-				'changes'   => array( $change ),
-				'goal'      => array(
-					'kind'  => $goal,
-					'value' => in_array( $goal, array( 'purchase', 'booking' ), true ) ? '' : $goal_val,
-				),
-				'weightA'   => 50,
-				'weightB'   => 50,
-			),
+			'body' => $body,
 		);
 	}
 
@@ -311,7 +499,7 @@ class AUDITY_Core_Tests {
 		} else {
 			AUDITY_Core_Usage::record( 'start' === $action ? 'test_started' : 'click', 'start' === $action ? array() : array( 'target' => 'pause' === $action ? 'test_pause' : 'test_end' ) );
 			$words = array(
-				'start'  => __( 'Test started. Half your visitors now see the new version.', 'audityourstore' ),
+				'start'  => __( 'Test started. Part of your visitors now see the new version.', 'audityourstore' ),
 				'pause'  => __( 'Test paused. Everyone sees your page as it is today.', 'audityourstore' ),
 				'finish' => __( 'Test ended. Everyone sees your page as it is today. The numbers are kept.', 'audityourstore' ),
 			);
