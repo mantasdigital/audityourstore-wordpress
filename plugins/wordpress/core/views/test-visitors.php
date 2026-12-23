@@ -210,7 +210,7 @@ AUDITY_Core_Admin::view(
 		<h2><?php esc_html_e( 'Change history', 'audityourstore' ); ?></h2>
 		<ul class="audity-mini-list">
 			<?php foreach ( $audity_v['history'] as $audity_h ) : ?>
-				<li><strong><?php echo esc_html( $audity_h['day'] ); ?></strong>: <?php echo esc_html( $audity_h['text'] ); ?></li>
+				<li><strong><?php echo esc_html( $audity_h['day'] ); ?>:</strong> <?php echo esc_html( $audity_h['text'] ); ?></li>
 			<?php endforeach; ?>
 		</ul>
 		<p class="description"><?php esc_html_e( 'Every change is kept since 20 December 2026. Earlier ones are known only in part.', 'audityourstore' ); ?></p>

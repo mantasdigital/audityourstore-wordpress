@@ -52,8 +52,14 @@ endif;
 		<label for="audity-range-to"><?php esc_html_e( 'to', 'audityourstore' ); ?></label>
 		<input id="audity-range-to" type="date" name="to" value="<?php echo esc_attr( $audity_range ? $audity_range['to'] : '' ); ?>">
 		<button type="submit" class="button" data-audity-track="test_dates"><?php esc_html_e( 'Show these dates', 'audityourstore' ); ?></button>
-		<?php foreach ( array( 7, 30, 90 ) as $audity_days ) : ?>
-			<a data-audity-track="test_dates" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array_merge( $audity_keep, array( 'from' => gmdate( 'Y-m-d', time() - ( $audity_days - 1 ) * DAY_IN_SECONDS ), 'to' => gmdate( 'Y-m-d' ) ) ) ) ); ?>">
+		<?php
+		foreach ( array( 7, 30, 90 ) as $audity_days ) :
+			$audity_last = array(
+				'from' => gmdate( 'Y-m-d', time() - ( $audity_days - 1 ) * DAY_IN_SECONDS ),
+				'to'   => gmdate( 'Y-m-d' ),
+			);
+			?>
+			<a data-audity-track="test_dates" href="<?php echo esc_url( AUDITY_Core_Admin::screen_url( 'audity-tests', array_merge( $audity_keep, $audity_last ) ) ); ?>">
 				<?php
 				/* translators: %d: number of days. */
 				echo esc_html( sprintf( __( 'Last %d days', 'audityourstore' ), $audity_days ) );

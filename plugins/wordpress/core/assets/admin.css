@@ -153,5 +153,5 @@
 .audity-thread-who { margin: 0 0 4px; }
 .audity-thread-item p { max-width: 72ch; }
 .audity-more { margin: 12px 0; }
-.audity-more > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+.audity-more > summary { cursor: pointer; padding: 9px 0; }
 .audity-scroll { overflow-x: auto; }

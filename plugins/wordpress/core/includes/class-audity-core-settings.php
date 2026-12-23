@@ -181,7 +181,7 @@ class AUDITY_Core_Settings {
 		delete_option( 'audity_core_usage_queue' );
 		delete_option( 'audity_core_usage_sent_at' );
 		wp_clear_scheduled_hook( 'audity_core_usage_flush' );
-		foreach ( array( 'audity_proof_challenge', 'audity_cache_tests', 'audity_cache_points', 'audity_cache_changes', 'audity_cache_designs', 'audity_cache_ai_setup' ) as $t ) {
+		foreach ( array( 'audity_proof_challenge', 'audity_cache_tests', 'audity_cache_points', 'audity_cache_changes', 'audity_cache_designs', 'audity_cache_ai_setup', 'audity_cache_visitor_options' ) as $t ) {
 			delete_transient( $t );
 		}
 		wp_clear_scheduled_hook( 'audity_core_hourly' );
