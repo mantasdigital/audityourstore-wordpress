@@ -38,7 +38,7 @@ Everything in this plugin is free to use; nothing in it is locked. The free serv
 
 == External services ==
 
-This plugin connects to the AuditYourStore service (https://ai.audityourstore.com), run by AuditYourStore. It is needed for the audit, the points, the tests and their numbers. Nothing is sent before you press "Connect" on the plugin's Home screen.
+This plugin connects to the AuditYourStore service (https://ai.audityourstore.com), run by AuditYourStore. It is needed for the audit, the points, the tests and their numbers. Nothing is sent before you press "Connect" on the plugin's Home screen. Like most web servers, the service's web server writes every request it gets to its standard access logs, with the IP address it came from, whether the request comes from your site, your admin or your visitors' browsers.
 
 * **When you press Connect:** your email, your site address, the site name, its time zone, the plugin version and your two ticks (the Terms, which are required, and "Send me tips and offers by email", which is not ticked by default) are sent to make your account and email you a confirm link. Until you confirm, the plugin asks the service every few seconds whether you confirmed.
 * **While connected, once an hour:** that the plugin is active, its version and the site's time zone (a "heartbeat"). Also when the plugin is activated, deactivated or deleted (deleting disconnects the site and switches its key off).
