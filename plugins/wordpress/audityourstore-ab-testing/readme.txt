@@ -35,7 +35,7 @@ Want to know WHAT to test? Our other plugin, "AuditYourStore", adds a free audit
 
 == External services ==
 
-This plugin connects to the AuditYourStore service (https://ai.audityourstore.com), run by AuditYourStore, which stores your tests and counts their results. Nothing is sent before you press "Connect my site" on the plugin's Home screen.
+This plugin connects to the AuditYourStore service (https://ai.audityourstore.com), run by AuditYourStore, which stores your tests and counts their results. Nothing is sent before you press "Connect my site" on the plugin's Home screen. Each call to the service, whether from your site, your WordPress admin or a visitor's browser, is also noted in the ordinary request log of its web server, together with the caller's IP address.
 
 * **When you press Connect:** your email, your site address, the site name, its time zone, the plugin version and your two ticks (the Terms, required, and "Send me tips and offers by email", not ticked by default) are sent to make your account and email you a confirm link. Until you confirm, the plugin asks the service every few seconds whether you confirmed.
 * **While connected, once an hour:** that the plugin is active, its version and the site's time zone. Also when it is activated, deactivated or deleted (deleting disconnects the site and switches its key off).
